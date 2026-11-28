@@ -35,6 +35,10 @@ class DatabaseSeeder extends Seeder
         app(PaymentService::class)->activate($student, $packs[1]);
 
         $this->seedTests();
+        // The full IELTS library is large and tests rely on the small catalogue only.
+        if (! app()->environment('testing')) {
+            $this->call(IeltsWorkbookSeeder::class);
+        }
         $this->call(DeckSeeder::class);
     }
 

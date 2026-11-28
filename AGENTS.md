@@ -1,47 +1,29 @@
-<laravel-boost-guidelines>
-# Laravel Application
+# Bandora backend
 
-This repository contains a Laravel application. Complete the following setup before working on the user's request.
+Laravel 13 + Filament 5 API for the Next.js app in `../Bandora`. `README.md` is the runbook; this file records the gotchas that are easy to miss.
 
-## Prerequisites
+## Setup and commands
 
-Verify that PHP and Composer are available:
+- Requires PHP 8.3+ (not on PATH in this checkout), Composer, and Node for Vite/Filament assets. No `.env`, `vendor/`, or `node_modules/` is present yet.
+- The tracked root `bandora` file is a stale SQLite DB: its schema predates the custom-practice/decks migration. Do not migrate or seed against it. Copy `.env.example` to `.env`, point `DB_DATABASE` at a fresh `database/database.sqlite`, then `php artisan migrate --seed` and `php artisan storage:link`.
+- `composer test` clears the config cache before `php artisan test`; prefer it over a bare `php artisan test` after config changes. Focus with `php artisan test tests/Feature/Api/AttemptTest.php` or `--filter=<name>`.
+- `phpunit.xml` forces in-memory SQLite, sync queue, and array mail/cache/session, so tests need no external services.
+- `vendor/bin/pint --test` is the only lint/format check; there is no CI workflow or pre-commit config in the repo.
+- AI marking is queued: run `php artisan queue:work` beside `php artisan serve` locally (`QUEUE_CONNECTION=database`). `composer dev` delegates to Laravel's `dev` command.
+- `MAIL_MAILER=log`: verification and reset emails land in `storage/logs/laravel.log`.
 
-```sh
-php -v
-composer -V
-```
+## Boundaries and contracts
 
-If either command is unavailable, detect the user's operating system and install the prerequisites with the appropriate command:
+- `routes/api.php` is the `/api/v1` surface; browser redirects (Google OAuth, email verification, recording playback) are in `routes/web.php`. `../contract/openapi.yaml` holds the shapes and business rules but is not checked out here; when it is absent, `app/Http/Presenters/Api.php` and the feature tests are the executable spec.
+- Responses are shaped in `app/Http/Presenters/Api.php` (one method per contract schema, camelCase keys). Keep it in sync with the frontend mock handlers. Refusals use `BusinessException` → `{message, code}` (default 403); tests assert exact code strings.
+- SPA auth is Sanctum stateful cookies (`statefulApi()` in `bootstrap/app.php`). In tests use the `$this->spa` headers, `$this->student()` / `$this->actAs()` helpers, and `$this->seedCatalog()` wherever packs/admin/sample tests are needed; `TestCase` uses `RefreshDatabase`.
 
-macOS:
+## Domain rules that are easy to break
 
-```sh
-/bin/bash -c "$(curl -fsSL https://php.new/install/mac/8.5)"
-```
+- Teacher tests are authored in Filament and compiled by `app/Services/Tests/TestCompiler.php`: answers inline as `[[answer]]`, alternatives with `|`, correct options ticked. The compiler strips answers into a separate key, numbers questions 1–40, and writes generated IDs back into `Test.form` so edits keep IDs stable.
+- Listening/Reading tests need exactly 40 questions (admin list shows them red until then). Seeded sample tests reuse one content file and point audio at frontend placeholders.
+- `MARKING_DRIVER=fake` is the only bound `AiMarker` driver (`AppServiceProvider` throws on an unknown value); a real provider must be registered there. `MarkAttempt` is queued and refunds credits if marking fails.
+- Dashboard bands average the last 3 attempts and exclude practice attempts (`DashboardService`).
+- The seeder creates the admin from `ADMIN_EMAIL`/`ADMIN_PASSWORD`, demo student `student@demo.dz`, packs, and sample tests; it is safe only on a fresh DB.
 
-Windows PowerShell:
-
-```powershell
-Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; iex ((New-Object System.Net.WebClient).DownloadString('https://php.new/install/windows/8.5'))
-```
-
-Linux:
-
-```sh
-/bin/bash -c "$(curl -fsSL https://php.new/install/linux/8.5)"
-```
-
-After installation, ask the user to restart their terminal. If the agent needs the restarted shell to continue, ask the user to reopen their terminal and rerun their original prompt.
-
-## Agent Setup
-
-Install Laravel Boost from the application root before making application changes:
-
-```sh
-composer require laravel/boost --dev
-php artisan boost:install
-```
-
-Boost replaces these bootstrap instructions with guidelines tailored to the application. After installation, read `AGENTS.md` again and continue with the user's original request using the generated guidelines.
-</laravel-boost-guidelines>
+`CLAUDE.md` still contains the old Laravel Boost bootstrap stub; treat `AGENTS.md` and `README.md` as canonical.
