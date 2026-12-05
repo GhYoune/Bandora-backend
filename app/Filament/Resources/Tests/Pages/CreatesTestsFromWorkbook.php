@@ -25,7 +25,7 @@ use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
  */
 trait CreatesTestsFromWorkbook
 {
-    private const AUDIO_TYPES = ['audio/mpeg', 'audio/mp3', 'audio/mp4', 'audio/x-m4a', 'audio/aac', 'audio/wav', 'audio/x-wav', 'audio/ogg'];
+    private const AUDIO_TYPES = TestForm::AUDIO_TYPES;
 
     protected function workbookActions(): array
     {

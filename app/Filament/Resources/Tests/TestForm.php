@@ -32,7 +32,15 @@ use Illuminate\Validation\ValidationException;
  */
 class TestForm
 {
-    private const AUDIO_TYPES = ['audio/mpeg', 'audio/mp3', 'audio/mp4', 'audio/x-m4a', 'audio/aac', 'audio/wav', 'audio/x-wav', 'audio/ogg'];
+    public const AUDIO_TYPES = [
+        'audio/mpeg', 'audio/mp3', 'audio/mpeg3', 'audio/x-mpeg', 'audio/x-mp3',
+        'audio/mp4', 'audio/m4a', 'audio/x-m4a',
+        'audio/aac', 'audio/x-aac',
+        'audio/wav', 'audio/x-wav', 'audio/wave', 'audio/vnd.wave',
+        'audio/ogg', 'application/ogg', 'video/ogg',
+        'audio/webm', 'video/webm', 'audio/x-webm',
+        'audio/flac', 'audio/x-flac',
+    ];
 
     /** Full Cambridge-style recordings are often 60–100 MB. Keep in step with config/livewire.php. */
     public const AUDIO_MAX_KB = 200 * 1024;
@@ -153,6 +161,9 @@ class TestForm
                     ->disk('public')->directory('tests/audio')->visibility('public')
                     ->acceptedFileTypes(self::AUDIO_TYPES)
                     ->maxSize(self::AUDIO_MAX_KB)
+                    ->helperText(RecordingSplitter::available()
+                        ? 'MP3, M4A, WAV, OGG or AAC. It is cut into the 4 parts when you save.'
+                        : 'Audio splitting is unavailable: ffmpeg is not installed on the server. Upload one file per part in the Part tabs instead, or ask the developer to install ffmpeg.')
                     ->columnSpanFull(),
                 $start(2), $start(3), $start(4),
                 Hidden::make('signature'),
@@ -435,6 +446,9 @@ class TestForm
             $rec['file'] = $file;
             $form['parts'] = $parts;
             $form['recording'] = $rec;
+        } else {
+            // No full recording to split: clear stale split metadata so a later upload starts clean.
+            $form['recording'] = array_merge((array) ($form['recording'] ?? []), ['signature' => null, 'generated' => '[]']);
         }
 
         foreach ($form['parts'] ?? [] as $i => $part) {

@@ -58,12 +58,12 @@ class PaymentTest extends TestCase
             ->assertStatus(409)->assertJson(['code' => 'payment_pending']);
     }
 
-    public function test_unverified_email_cannot_buy(): void
+    public function test_unverified_email_no_longer_blocks_buying(): void
     {
         $this->student(['email_verified_at' => null]);
 
         $this->postJson('/api/v1/payment-requests', ['packId' => $this->pack->id, 'whatsapp' => '+213550112233'])
-            ->assertForbidden()->assertJson(['code' => 'email_unverified']);
+            ->assertCreated()->assertJsonPath('status', 'pending');
     }
 
     public function test_approval_activates_the_pack_and_unlocks_tests(): void

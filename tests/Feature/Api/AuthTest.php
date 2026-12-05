@@ -4,14 +4,13 @@ namespace Tests\Feature\Api;
 
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
-use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
 
 class AuthTest extends TestCase
 {
-    public function test_register_logs_in_on_the_free_tier_and_sends_verification(): void
+    public function test_register_logs_in_on_the_free_tier_without_email_verification(): void
     {
         Notification::fake();
 
@@ -23,11 +22,11 @@ class AuthTest extends TestCase
         ])
             ->assertCreated()
             ->assertJsonPath('email', 'yacine@mail.dz')
-            ->assertJsonPath('emailVerified', false)
+            ->assertJsonPath('emailVerified', true)
             ->assertJsonPath('access', ['tier' => 'free', 'pack' => null, 'credits' => 0])
             ->assertJsonPath('pendingPayment', null);
 
-        Notification::assertSentTo(User::firstWhere('email', 'yacine@mail.dz'), VerifyEmail::class);
+        Notification::assertNothingSentTo(User::firstWhere('email', 'yacine@mail.dz'));
         $this->withHeaders($this->spa)->getJson('/api/v1/me')->assertOk()->assertJsonPath('name', 'Yacine Test');
     }
 

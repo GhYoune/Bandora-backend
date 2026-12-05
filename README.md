@@ -15,11 +15,16 @@ php artisan serve                       # http://localhost:8000
 php artisan queue:work                  # AI marking runs on the queue
 ```
 
+> Listening tests upload one full recording that is cut into 4 parts with **ffmpeg**. Install it on the
+> server and make sure PHP can run it (`ffmpeg -version` and `ffprobe -version` from the PHP user):
+> `sudo apt install ffmpeg` (Debian/Ubuntu) or `brew install ffmpeg` (macOS). Without it the admin
+> shows "The server cannot process audio" and you can still upload one file per part instead.
+
 - Admin: http://localhost:8000/admin — `ADMIN_EMAIL` / `ADMIN_PASSWORD` from `.env` (seeded).
 - Demo student: `student@demo.dz` / `password` (3-month pack).
 - Frontend against this API: in `../frontend/.env.local` set
   `NEXT_PUBLIC_API_URL=http://localhost:8000` and `NEXT_PUBLIC_API_MOCKING=disabled`, then restart `pnpm dev`.
-- Emails (verification, password reset) go to `storage/logs/laravel.log` while `MAIL_MAILER=log`.
+- Emails (password reset) go to `storage/logs/laravel.log` while `MAIL_MAILER=log`.
 
 Tests: `php artisan test` (API, business rules, compiler, Filament admin).
 
@@ -56,7 +61,7 @@ Question numbers are added automatically. Listening and Reading tests show in re
   `App\Services\Marking\AiMarker` (Writing: criteria bands, comments, annotations, improved version; Speaking:
   transcription + criteria) and register it in `AppServiceProvider`.
 - **Google OAuth keys** (`GOOGLE_CLIENT_ID/SECRET`), callback `{APP_URL}/api/v1/auth/google/callback`.
-- **Mail** (`MAIL_MAILER`, sender address) for verification and reset emails.
+- **Mail** (`MAIL_MAILER`, sender address) for password-reset emails.
 - **Production env:** MySQL, `APP_URL=https://api.<domain>`, `FRONTEND_URL`, `SESSION_DOMAIN=.<domain>`,
-  `SANCTUM_STATEFUL_DOMAINS`, `CORS_ALLOWED_ORIGINS`, `TEACHER_WHATSAPP` (plus optional `TEACHER_TELEGRAM` and `TEACHER_PHONE`), a queue worker under a process manager.
+  `SANCTUM_STATEFUL_DOMAINS`, `CORS_ALLOWED_ORIGINS`, `TEACHER_WHATSAPP` (plus optional `TEACHER_TELEGRAM` and `TEACHER_PHONE`), a queue worker under a process manager, and **ffmpeg/ffprobe** installed for Listening audio splitting.
 - Remove or replace the seeded sample tests; their audio paths point at the frontend's placeholder files.

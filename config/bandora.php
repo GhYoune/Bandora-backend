@@ -24,4 +24,8 @@ return [
             'timeout' => (int) env('GEMINI_TIMEOUT', 120),
         ],
     ],
+
+    // Absolute paths help on cPanel/shared hosting where PHP can't see ffmpeg in PATH.
+    'ffmpeg_path' => env('FFMPEG_PATH', 'ffmpeg'),
+    'ffprobe_path' => env('FFPROBE_PATH', 'ffprobe'),
 ];

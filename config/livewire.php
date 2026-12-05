@@ -13,8 +13,9 @@ return [
         'middleware' => null,
         'preview_mimes' => [
             'png', 'gif', 'bmp', 'svg', 'wav', 'mp4',
-            'mov', 'avi', 'wmv', 'mp3', 'm4a',
-            'jpg', 'jpeg', 'mpga', 'webp', 'wma',
+            'mov', 'avi', 'wmv', 'mp3', 'm4a', 'mpga',
+            'jpg', 'jpeg', 'webp', 'ogg', 'oga', 'opus',
+            'webm', 'weba', 'aac', 'flac', 'wma',
         ],
         // A 100 MB file on a slow connection takes a while.
         'max_upload_time' => 30,

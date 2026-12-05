@@ -74,9 +74,13 @@ class AttemptController extends Controller
         $data = $request->validate([
             'questionId' => ['required', 'string', 'max:64'],
             'durationSeconds' => ['nullable', 'numeric', 'min:0', 'max:600'],
-            // MediaRecorder output: webm/opus (Chrome, Firefox) or mp4/aac (Safari)
-            'audio' => ['required', 'file', 'max:5120', 'mimetypes:audio/webm,video/webm,audio/ogg,audio/mp4,video/mp4,audio/x-m4a,audio/aac,audio/mpeg'],
-        ], ['audio.required' => 'The recording is missing.']);
+            // MediaRecorder output: webm/opus (Chrome, Firefox) or mp4/aac (Safari). Also allow
+            // common uploads (mp3, m4a, ogg, wav) in case a recording is replaced by a file.
+            'audio' => ['required', 'file', 'max:5120', 'mimes:webm,weba,m4a,mp4,mp3,mpga,ogg,oga,opus,wav,aac'],
+        ], [
+            'audio.required' => 'The recording is missing.',
+            'audio.mimes' => 'The recording must be an audio file (webm, m4a, mp3, ogg, wav or aac).',
+        ]);
 
         $existing = $attempt->recordings()->where('question_id', $data['questionId'])->first();
         $path = $request->file('audio')->store("recordings/{$attempt->id}", 'local');

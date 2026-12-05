@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Presenters\Api;
 use App\Models\User;
 use Illuminate\Auth\Events\PasswordReset;
-use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -39,9 +38,9 @@ class AuthController extends Controller
             'email' => Str::lower($data['email']),
             'password' => $data['password'],
         ]);
-        $user->forceFill(['credits' => User::FREE_CREDITS])->save();
+        // Email confirmation is disabled: new accounts are usable straight away.
+        $user->forceFill(['credits' => User::FREE_CREDITS, 'email_verified_at' => now()])->save();
 
-        event(new Registered($user)); // sends the verification email
         Auth::guard('web')->login($user, remember: true);
         $request->session()->regenerate();
 
@@ -61,7 +60,12 @@ class AuthController extends Controller
         }
         $request->session()->regenerate();
 
-        return response()->json($this->present->me($request->user()));
+        $user = $request->user();
+        if (! $user->hasVerifiedEmail()) {
+            $user->forceFill(['email_verified_at' => now()])->save();
+        }
+
+        return response()->json($this->present->me($user->fresh()));
     }
 
     public function logout(Request $request): Response

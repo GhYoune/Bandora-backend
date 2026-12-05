@@ -15,10 +15,6 @@ class PaymentService
 {
     public function request(User $user, Pack $pack, string $whatsapp): PaymentRequest
     {
-        if (! $user->hasVerifiedEmail()) {
-            throw new BusinessException('email_unverified', 'Verify your email address before choosing a pack.');
-        }
-
         return DB::transaction(function () use ($user, $pack, $whatsapp) {
             if ($user->paymentRequests()->where('status', PaymentStatus::Pending)->lockForUpdate()->exists()) {
                 throw new BusinessException('payment_pending', 'You already have a payment waiting for confirmation.', 409);

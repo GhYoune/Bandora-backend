@@ -5,12 +5,13 @@ Laravel 13 + Filament 5 API for the Next.js app in `../Bandora`. `README.md` is 
 ## Setup and commands
 
 - Requires PHP 8.3+ (not on PATH in this checkout), Composer, and Node for Vite/Filament assets. No `.env`, `vendor/`, or `node_modules/` is present yet.
+- Listening audio splitting needs **ffmpeg and ffprobe** on PATH for the web server user (`sudo apt install ffmpeg`). When they are missing, `RecordingSplitter` shows that explicitly; the teacher can still upload one file per part.
 - The tracked root `bandora` file is a stale SQLite DB: its schema predates the custom-practice/decks migration. Do not migrate or seed against it. Copy `.env.example` to `.env`, point `DB_DATABASE` at a fresh `database/database.sqlite`, then `php artisan migrate --seed` and `php artisan storage:link`.
 - `composer test` clears the config cache before `php artisan test`; prefer it over a bare `php artisan test` after config changes. Focus with `php artisan test tests/Feature/Api/AttemptTest.php` or `--filter=<name>`.
 - `phpunit.xml` forces in-memory SQLite, sync queue, and array mail/cache/session, so tests need no external services.
 - `vendor/bin/pint --test` is the only lint/format check; there is no CI workflow or pre-commit config in the repo.
 - AI marking is queued: run `php artisan queue:work` beside `php artisan serve` locally (`QUEUE_CONNECTION=database`). `composer dev` delegates to Laravel's `dev` command.
-- `MAIL_MAILER=log`: verification and reset emails land in `storage/logs/laravel.log`.
+- `MAIL_MAILER=log`: password-reset emails land in `storage/logs/laravel.log`. New accounts are auto-verified, so no verification email is sent.
 
 ## Boundaries and contracts
 
